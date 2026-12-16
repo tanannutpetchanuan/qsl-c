@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="QSL Card" />
+  <title>QSL Card Maker</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fredoka:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Outfit:wght@600;700;800;900&family=Prompt:wght@400;500;600;700;800&family=Roboto+Slab:wght@600;700;800&family=Rubik:wght@700;800;900&family=Sarabun:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-title">
+        <img src="icon.svg" alt="QSL Card Maker Logo" class="app-logo" width="34" height="34" />
+        <h1>QSL Card Maker</h1>
+        <span class="badge">Live Editor &amp; High-Res Export</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btnReset" class="btn btn-ghost">ล้างข้อมูล QSO</button>
+        <button type="button" id="btnDownloadJpg" class="btn btn-secondary">ดาวน์โหลด JPG</button>
+        <button type="button" id="btnDownloadPng" class="btn btn-primary">ดาวน์โหลด PNG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Controls -->
+      <aside class="editor-panel">
+        <section class="form-section">
+          <h2>ภาพพื้นหลัง (Background)</h2>
+          <label class="upload-dropzone" id="dropzone" for="bgFile">
+            <input type="file" id="bgFile" accept="image/*" hidden />
+            <div class="upload-content">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span id="uploadLabel">คลิกหรือลากรูปภาพมาวางที่นี่</span>
+              <small>รองรับ JPG, PNG, WebP</small>
+            </div>
+          </label>
+          <div class="bg-actions-row">
+            <button type="button" id="btnClearBg" class="btn btn-xs btn-ghost">ลบรูปพื้นหลัง</button>
+          </div>
+
+          <div class="slider-grid">
+            <label class="slider-field">
+              <span>ความมืดพื้นหลัง <strong id="valDim">25%</strong></span>
+              <input type="range" id="bgDim" min="0" max="80" value="25" />
+            </label>
+            <label class="slider-field">
+              <span>ความเข้มกล่องแก้ว <strong id="valGlass">42%</strong></span>
+              <input type="range" id="glassOpacity" min="10" max="85" value="42" />
+            </label>
+            <label class="slider-field">
+              <span>ความเบลอกล่องแก้ว <strong id="valBlur">10px</strong></span>
+              <input type="range" id="glassBlur" min="0" max="24" value="10" />
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>ตัวอักษรและฟ้อนต์ (Typography)</h2>
+          <div class="field-grid two-col">
+            <label class="field">
+              <span>ฟ้อนต์ Callsign</span>
+              <select id="callsignFont">
+                <option value="Rubik">Rubik (หนา/มน)</option>
+                <option value="Outfit">Outfit (โมเดิร์น)</option>
+                <option value="Montserrat">Montserrat</option>
+                <option value="Fredoka">Fredoka (มน)</option>
+                <option value="Bebas Neue">Bebas Neue (สูง/แคบ)</option>
+                <option value="Oswald">Oswald</option>
+                <option value="Roboto Slab">Roboto Slab (มีเชิง)</option>
+                <option value="Kanit">Kanit (ไทย/อังกฤษ)</option>
+                <option value="Prompt">Prompt (ไทย/อังกฤษ)</option>
+                <option value="Noto Sans Thai">Noto Sans Thai</option>
+                <option value="JetBrains Mono">JetBrains Mono</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>ฟ้อนต์ข้อความทั่วไป</span>
+              <select id="bodyFont">
+                <option value="Inter">Inter</option>
+                <option value="Noto Sans Thai">Noto Sans Thai</option>
+                <option value="Kanit">Kanit</option>
+                <option value="Prompt">Prompt</option>
+                <option value="Sarabun">Sarabun</option>
+                <option value="IBM Plex Sans Thai">IBM Plex Sans Thai</option>
+                <option value="Outfit">Outfit</option>
+                <option value="Montserrat">Montserrat</option>
+                <option value="JetBrains Mono">JetBrains Mono</option>
+              </select>
+            </label>
+          </div>
+          <div class="slider-grid">
+            <label class="slider-field">
+              <span>ขนาดฟ้อนต์ Callsign <strong id="valCallsignScale">100%</strong></span>
+              <input type="range" id="callsignScale" min="65" max="135" value="100" />
+            </label>
+            <label class="slider-field">
+              <span>ขนาดฟ้อนต์ข้อความ <strong id="valBodyScale">100%</strong></span>
+              <input type="range" id="bodyScale" min="75" max="130" value="100" />
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>ข้อมูลสถานี (Station)</h2>
+          <div class="profile-bar">
+            <select id="savedProfiles" aria-label="โปรไฟล์สัญญาณเรียกขานที่บันทึกไว้">
+              <option value="">-- สัญญาณเรียกขานที่บันทึกไว้ --</option>
+            </select>
+            <button type="button" id="btnSaveProfile" class="btn btn-xs btn-secondary">บันทึกไว้ใช้</button>
+            <button type="button" id="btnDeleteProfile" class="btn btn-xs btn-ghost">ลบ</button>
+          </div>
+          <div class="field-grid two-col">
+            <label class="field">
+              <span>หัวข้อบนซ้าย</span>
+              <input type="text" id="cardTitle" value="QSL CARD" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Callsign ของคุณ</span>
+              <input type="text" id="myCallsign" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field">
+            <span>ชื่อผู้ดำเนินการ (Operator)</span>
+            <input type="text" id="operatorName" autocomplete="off" />
+          </label>
+        </section>
+
+        <section class="form-section">
+          <h2>ข้อมูลการติดต่อ (QSO)</h2>
+          <div class="field-grid two-col">
+            <label class="field">
+              <span>ป้ายหน้า To Radio</span>
+              <input type="text" id="toRadioLabel" value="To Radio:" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Callsign คู่สถานี (To Radio)</span>
+              <input type="text" id="toCallsign" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="field-grid two-col">
+            <label class="field">
+              <span>DATE</span>
+              <input type="text" id="qsoDate" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>UTC</span>
+              <input type="text" id="qsoUtc" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="field-grid two-col">
+            <label class="field">
+              <span>MHz</span>
+              <input type="text" id="qsoFreq" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>BAND</span>
+              <input type="text" id="qsoBand" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="field-grid three-col">
+            <label class="field">
+              <span>MODE (QRZ / ADIF)</span>
+              <input type="text" id="qsoMode" list="qrzModes" autocomplete="off" />
+              <datalist id="qrzModes">
+                <!-- Voice / Phone -->
+                <option value="SSB"></option>
+                <option value="USB"></option>
+                <option value="LSB"></option>
+                <option value="AM"></option>
+                <option value="FM"></option>
+                <option value="DIGITALVOICE"></option>
+                <option value="C4FM"></option>
+                <option value="DMR"></option>
+                <option value="DSTAR"></option>
+                <option value="FREEDV"></option>
+                <option value="M17"></option>
+                <option value="NXDN"></option>
+                <option value="P25"></option>
+                <option value="YSF"></option>
+                <!-- CW -->
+                <option value="CW"></option>
+                <option value="PCW"></option>
+                <!-- WSJT-X / Weak Signal -->
+                <option value="FT8"></option>
+                <option value="FT4"></option>
+                <option value="JT4"></option>
+                <option value="JT4A"></option>
+                <option value="JT4B"></option>
+                <option value="JT4C"></option>
+                <option value="JT4D"></option>
+                <option value="JT4E"></option>
+                <option value="JT4F"></option>
+                <option value="JT4G"></option>
+                <option value="JT6M"></option>
+                <option value="JT9"></option>
+                <option value="JT9-1"></option>
+                <option value="JT9-2"></option>
+                <option value="JT9-5"></option>
+                <option value="JT9-10"></option>
+                <option value="JT9-30"></option>
+                <option value="JT9A"></option>
+                <option value="JT9B"></option>
+                <option value="JT9C"></option>
+                <option value="JT9D"></option>
+                <option value="JT9E"></option>
+                <option value="JT9E FAST"></option>
+                <option value="JT9F"></option>
+                <option value="JT9F FAST"></option>
+                <option value="JT9G"></option>
+                <option value="JT9G FAST"></option>
+                <option value="JT9H"></option>
+                <option value="JT9H FAST"></option>
+                <option value="JT44"></option>
+                <option value="JT65"></option>
+                <option value="JT65A"></option>
+                <option value="JT65B"></option>
+                <option value="JT65B2"></option>
+                <option value="JT65C"></option>
+                <option value="JT65C2"></option>
+                <option value="FST4"></option>
+                <option value="FST4W"></option>
+                <option value="Q65"></option>
+                <option value="MSK144"></option>
+                <option value="FSK441"></option>
+                <option value="ISCAT"></option>
+                <option value="ISCAT-A"></option>
+                <option value="ISCAT-B"></option>
+                <option value="WSPR"></option>
+                <option value="JS8"></option>
+                <option value="Q15"></option>
+                <option value="QRA64"></option>
+                <option value="QRA64A"></option>
+                <option value="QRA64B"></option>
+                <option value="QRA64C"></option>
+                <option value="QRA64D"></option>
+                <option value="QRA64E"></option>
+                <option value="T10"></option>
+                <!-- RTTY & PSK -->
+                <option value="RTTY"></option>
+                <option value="RTTYM"></option>
+                <option value="ASCI"></option>
+                <option value="PSK"></option>
+                <option value="PSK31"></option>
+                <option value="PSK63"></option>
+                <option value="PSK63F"></option>
+                <option value="PSK63RC4"></option>
+                <option value="PSK63RC5"></option>
+                <option value="PSK63RC10"></option>
+                <option value="PSK63RC20"></option>
+                <option value="PSK63RC32"></option>
+                <option value="PSK125"></option>
+                <option value="PSK125C12"></option>
+                <option value="PSK125R"></option>
+                <option value="PSK125RC10"></option>
+                <option value="PSK125RC12"></option>
+                <option value="PSK125RC16"></option>
+                <option value="PSK125RC4"></option>
+                <option value="PSK125RC5"></option>
+                <option value="PSK250"></option>
+                <option value="PSK250C6"></option>
+                <option value="PSK250R"></option>
+                <option value="PSK250RC2"></option>
+                <option value="PSK250RC3"></option>
+                <option value="PSK250RC5"></option>
+                <option value="PSK250RC6"></option>
+                <option value="PSK250RC7"></option>
+                <option value="PSK500"></option>
+                <option value="PSK500C2"></option>
+                <option value="PSK500C4"></option>
+                <option value="PSK500R"></option>
+                <option value="PSK500RC2"></option>
+                <option value="PSK500RC3"></option>
+                <option value="PSK500RC4"></option>
+                <option value="PSK800C2"></option>
+                <option value="PSK800RC2"></option>
+                <option value="PSK1000"></option>
+                <option value="PSK1000C2"></option>
+                <option value="PSK1000R"></option>
+                <option value="PSK1000RC2"></option>
+                <option value="PSKAM10"></option>
+                <option value="PSKAM31"></option>
+                <option value="PSKAM50"></option>
+                <option value="PSKFEC31"></option>
+                <option value="PSKHELL"></option>
+                <option value="QPSK31"></option>
+                <option value="QPSK63"></option>
+                <option value="QPSK125"></option>
+                <option value="QPSK250"></option>
+                <option value="QPSK500"></option>
+                <option value="8PSK125"></option>
+                <option value="8PSK125F"></option>
+                <option value="8PSK125FL"></option>
+                <option value="8PSK250"></option>
+                <option value="8PSK250F"></option>
+                <option value="8PSK250FL"></option>
+                <option value="8PSK500"></option>
+                <option value="8PSK500F"></option>
+                <option value="8PSK1000"></option>
+                <option value="8PSK1000F"></option>
+                <option value="8PSK1200F"></option>
+                <option value="SIM31"></option>
+                <option value="PSK2K"></option>
+                <!-- MFSK / Olivia / Contestia / Domino / Hell / Thor / Throb -->
+                <option value="MFSK"></option>
+                <option value="MFSK4"></option>
+                <option value="MFSK8"></option>
+                <option value="MFSK11"></option>
+                <option value="MFSK16"></option>
+                <option value="MFSK22"></option>
+                <option value="MFSK31"></option>
+                <option value="MFSK32"></option>
+                <option value="MFSK64"></option>
+                <option value="MFSK64L"></option>
+                <option value="MFSK128"></option>
+                <option value="MFSK128L"></option>
+                <option value="OLIVIA"></option>
+                <option value="OLIVIA 4/125"></option>
+                <option value="OLIVIA 4/250"></option>
+                <option value="OLIVIA 8/250"></option>
+                <option value="OLIVIA 8/500"></option>
+                <option value="OLIVIA 16/500"></option>
+                <option value="OLIVIA 16/1000"></option>
+                <option value="OLIVIA 32/1000"></option>
+                <option value="CONTESTI"></option>
+                <option value="DOMINO"></option>
+                <option value="DOM-M"></option>
+                <option value="DOM4"></option>
+                <option value="DOM5"></option>
+                <option value="DOM8"></option>
+                <option value="DOM11"></option>
+                <option value="DOM16"></option>
+                <option value="DOM22"></option>
+                <option value="DOM44"></option>
+                <option value="DOM88"></option>
+                <option value="DOMINOEX"></option>
+                <option value="DOMINOF"></option>
+                <option value="HELL"></option>
+                <option value="FMHELL"></option>
+                <option value="FSKHELL"></option>
+                <option value="HELL80"></option>
+                <option value="HELLX5"></option>
+                <option value="HELLX9"></option>
+                <option value="HFSK"></option>
+                <option value="SLOWHELL"></option>
+                <option value="THOR"></option>
+                <option value="THOR-M"></option>
+                <option value="THOR4"></option>
+                <option value="THOR5"></option>
+                <option value="THOR8"></option>
+                <option value="THOR11"></option>
+                <option value="THOR16"></option>
+                <option value="THOR22"></option>
+                <option value="THOR25X4"></option>
+                <option value="THOR50X1"></option>
+                <option value="THOR50X2"></option>
+                <option value="THOR100"></option>
+                <option value="THRB"></option>
+                <option value="THRBX"></option>
+                <option value="THRBX1"></option>
+                <option value="THRBX2"></option>
+                <option value="THRBX4"></option>
+                <option value="THROB1"></option>
+                <option value="THROB2"></option>
+                <option value="THROB4"></option>
+                <!-- Data / Packet / Image / ARQ / Other -->
+                <option value="ARDOP"></option>
+                <option value="ATV"></option>
+                <option value="CHIP"></option>
+                <option value="CHIP64"></option>
+                <option value="CHIP128"></option>
+                <option value="CLO"></option>
+                <option value="DYNAMIC"></option>
+                <option value="FAX"></option>
+                <option value="FSK31"></option>
+                <option value="FSQCALL"></option>
+                <option value="GTOR"></option>
+                <option value="OPERA"></option>
+                <option value="OPERA-BEACON"></option>
+                <option value="OPERA-QSO"></option>
+                <option value="PAC"></option>
+                <option value="PAC2"></option>
+                <option value="PAC3"></option>
+                <option value="PAC4"></option>
+                <option value="PACTOR"></option>
+                <option value="PAX"></option>
+                <option value="PAX2"></option>
+                <option value="PKT"></option>
+                <option value="ROS"></option>
+                <option value="ROS-EME"></option>
+                <option value="ROS-HF"></option>
+                <option value="ROS-MF"></option>
+                <option value="SCAMP_FAST"></option>
+                <option value="SCAMP_SLOW"></option>
+                <option value="SCAMP_VSLOW"></option>
+                <option value="SCAMP_OO"></option>
+                <option value="SCAMP_OO_SLW"></option>
+                <option value="SSTV"></option>
+                <option value="TOR"></option>
+                <option value="AMTORFEC"></option>
+                <option value="V4"></option>
+                <option value="VARA HF"></option>
+                <option value="VARA SATELLITE"></option>
+                <option value="VARA FM 1200"></option>
+                <option value="VARA FM 9600"></option>
+                <option value="VOI"></option>
+                <option value="WINMOR"></option>
+              </datalist>
+            </label>
+            <label class="field">
+              <span>RST</span>
+              <input type="text" id="qsoRst" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>PWR</span>
+              <input type="text" id="qsoPwr" autocomplete="off" />
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>อุปกรณ์และข้อความ (Rig / Ant / Note)</h2>
+          <div class="field-grid two-col">
+            <label class="field">
+              <span>Rig</span>
+              <input type="text" id="rig" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>Ant</span>
+              <input type="text" id="ant" autocomplete="off" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Email / ช่องทางติดต่อ</span>
+            <input type="text" id="contact" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>ข้อความขอบคุณ</span>
+            <input type="text" id="thankYou" value="Thank you For QSO." autocomplete="off" />
+          </label>
+        </section>
+
+        <section class="form-section">
+          <h2>ส่วนท้ายการ์ด (Footer)</h2>
+          <div class="field-grid three-col">
+            <label class="field">
+              <span>สถานะ QSL</span>
+              <select id="qslStatus">
+                <option value="PSE QSL">PSE QSL</option>
+                <option value="TNX QSL">TNX QSL</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Grid Locator</span>
+              <input type="text" id="gridSquare" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>สถานที่ (Location)</span>
+              <input type="text" id="locationText" autocomplete="off" />
+            </label>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right: Live Preview -->
+      <section class="preview-stage">
+        <div class="preview-wrapper">
+          <div class="qsl-card" id="qslCard">
+            <div class="card-bg-layer" id="cardBgLayer"></div>
+            <div class="card-dim-layer" id="cardDimLayer"></div>
+
+            <div class="card-content">
+              <!-- Top Left -->
+              <div class="card-header">
+                <div class="card-kicker" id="prevCardTitle">QSL CARD</div>
+                <div class="card-callsign" id="prevMyCallsign"></div>
+                <div class="card-operator" id="prevOperator"></div>
+              </div>
+
+              <!-- Bottom Glass Panel + Footer -->
+              <div class="card-bottom">
+                <div class="glass-panel" id="glassPanel">
+                  <div class="to-radio-row">
+                    <span class="to-radio-label" id="prevToRadioLabel">To Radio:</span>
+                    <span class="to-radio-callsign" id="prevToCallsign"></span>
+                  </div>
+
+                  <div class="qso-table">
+                    <div class="qso-row qso-headers">
+                      <span>DATE</span>
+                      <span>UTC</span>
+                      <span>MHz</span>
+                      <span>BAND</span>
+                      <span>MODE</span>
+                      <span>RST</span>
+                      <span>PWR</span>
+                    </div>
+                    <div class="qso-divider-strong"></div>
+                    <div class="qso-row qso-values">
+                      <span id="prevDate"></span>
+                      <span id="prevUtc"></span>
+                      <span id="prevFreq"></span>
+                      <span id="prevBand"></span>
+                      <span id="prevMode"></span>
+                      <span id="prevRst"></span>
+                      <span id="prevPwr"></span>
+                    </div>
+                  </div>
+
+                  <div class="qso-divider-subtle"></div>
+
+                  <div class="rig-line" id="prevRigLine"></div>
+                  <div class="thank-line" id="prevThankYou">Thank you For QSO.</div>
+                </div>
+
+                <div class="card-footer">
+                  <div class="footer-left" id="prevFooterLeft">PSE QSL</div>
+                  <div class="footer-right" id="prevFooterRight"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="preview-hint">ขนาดส่งออก: 1500 × 980 px (อัตราส่วน QSL มาตรฐาน 3:2) — ปรับแก้ไขข้อความได้ทุกช่องทางด้านซ้าย</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
